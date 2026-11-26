@@ -18,8 +18,14 @@ import org.springframework.beans.factory.annotation.Value;
 @Service
 public class JwtService {
 
+    public static final long JWT_EXPIRATION_MS = 1000L * 60 * 60 * 24; // 1 día
+
     @Value("${jwt.secret}")
     private String SECRET_KEY_STRING;
+
+    public long getExpirationSeconds() {
+        return JWT_EXPIRATION_MS / 1000;
+    }
     
     private Key getSigningKey() {
         return Keys.hmacShaKeyFor(SECRET_KEY_STRING.getBytes());
@@ -43,7 +49,7 @@ public class JwtService {
                 .setClaims(extraClaims)
                 .setSubject(userDetails.getUsername())
                 .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24)) // 1 día
+                .setExpiration(new Date(System.currentTimeMillis() + JWT_EXPIRATION_MS)) // 1 día
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }

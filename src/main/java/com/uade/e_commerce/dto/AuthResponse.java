@@ -1,5 +1,7 @@
 package com.uade.e_commerce.dto;
 
+import com.uade.e_commerce.model.Role;
+import com.uade.e_commerce.model.Usuario;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -8,5 +10,16 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AuthResponse {
-    private String token;
+    private Long id;
+    private String nombre;
+    private String email;
+    private Role rol;
+
+    public static AuthResponse fromUsuario(Usuario usuario) {
+        return new AuthResponse(
+                usuario.getId(),
+                usuario.getNombre(),
+                usuario.getEmail(),
+                usuario.getRole());
+    }
 }
