@@ -3,6 +3,7 @@ package com.uade.e_commerce.service;
 import org.springframework.transaction.annotation.Transactional;
 import com.uade.e_commerce.exception.ResourceNotFoundException;
 import com.uade.e_commerce.model.Producto;
+import com.uade.e_commerce.model.Usuario;
 import com.uade.e_commerce.repository.ProductoRepository;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,10 @@ public class ProductoService {
         return productoRepository.findAllByOrderByNombreAsc();
     }
 
+    public List<Producto> obtenerMisProductos(Long administradorId) {
+        return productoRepository.findByAdministradorIdOrderByNombreAsc(administradorId);
+    }
+
     // GET /api/productos/{id} (Obtener por ID)
     public Producto obtenerPorId(Long id) {
         return productoRepository.findById(id).orElse(null); // retorna null si no existe
@@ -26,16 +31,15 @@ public class ProductoService {
 
     // POST /api/productos (Crear producto)
     @Transactional
-    public Producto crearProducto(Producto producto) {
+    public Producto crearProducto(Producto producto, Usuario administrador) {
+        producto.setAdministrador(administrador);
         return productoRepository.save(producto);
     }
 
     // PUT /api/productos/{id} (Modificar producto)
     @Transactional
-    public Producto actualizarProducto(Long id, Producto datosActualizados) { // busca producto por ID con manejo de
-                                                                              // excepcion y lo actualiza
-        Producto producto = productoRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado"));
+    public Producto actualizarProducto(Long id, Producto datosActualizados, Long administradorId) {
+        Producto producto = obtenerProductoPropio(id, administradorId);
 
         producto.setNombre(datosActualizados.getNombre());
         producto.setDescripcion(datosActualizados.getDescripcion());
@@ -49,11 +53,19 @@ public class ProductoService {
 
     // DELETE /api/productos/{id} (Eliminar producto)
     @Transactional
-    public void eliminarProducto(Long id) { // busca producto por id con manejo de excepcion para eliminarlo
-        if (!productoRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Producto no encontrado");
+    public void eliminarProducto(Long id, Long administradorId) {
+        Producto producto = obtenerProductoPropio(id, administradorId);
+        productoRepository.delete(producto);
+    }
+
+    private Producto obtenerProductoPropio(Long id, Long administradorId) {
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado"));
+        if (producto.getAdministrador() == null
+                || !producto.getAdministrador().getId().equals(administradorId)) {
+            throw new ResourceNotFoundException("Producto no encontrado entre tus publicaciones");
         }
-        productoRepository.deleteById(id);
+        return producto;
     }
 
     // GET /api/productos/categoria/{categoria} (Filtrar por categoria)

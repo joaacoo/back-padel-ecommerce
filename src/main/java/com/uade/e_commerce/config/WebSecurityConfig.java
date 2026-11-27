@@ -53,6 +53,7 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/usuarios/register", "/api/usuarios/login", "/api/auth/login", "/api/auth/logout").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/error").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/productos/mis-productos").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/**", "/api/resenas/producto/*").permitAll()
                         .requestMatchers("/api/productos", "/api/productos/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/resenas/**").hasRole("ADMIN")

@@ -12,6 +12,8 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
     // Devuelve todos los productos ordenados alfabeticamente por nombre
     List<Producto> findAllByOrderByNombreAsc();
 
+    List<Producto> findByAdministradorIdOrderByNombreAsc(Long administradorId);
+
     // Devuelve las categorias distintas que existen actualmente en la tabla,
     // ordenadas alfabeticamente
     @Query("SELECT DISTINCT p.categoria FROM Producto p ORDER BY p.categoria ASC")

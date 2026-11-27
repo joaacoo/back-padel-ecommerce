@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 import com.uade.e_commerce.dto.ProductoRequest;
 import com.uade.e_commerce.dto.ProductoResponse;
 import com.uade.e_commerce.model.Producto;
+import com.uade.e_commerce.model.Usuario;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.uade.e_commerce.service.ProductoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -21,6 +23,14 @@ import lombok.RequiredArgsConstructor;
 public class ProductoController {
 
         private final ProductoService productoService;
+
+        @GetMapping("/mis-productos")
+        @Operation(summary = "Listar mis productos", description = "Obtiene los productos del administrador autenticado ordenados por nombre.")
+        public ResponseEntity<List<ProductoResponse>> obtenerMisProductos(@AuthenticationPrincipal Usuario administrador) {
+                return ResponseEntity.ok(productoService.obtenerMisProductos(administrador.getId()).stream()
+                                .map(this::aResponse)
+                                .toList());
+        }
 
         // GET /api/productos obtener catalogo completo de padel
         @GetMapping
@@ -58,7 +68,8 @@ public class ProductoController {
                         @ApiResponse(responseCode = "201", description = "Producto creado"),
                         @ApiResponse(responseCode = "400", description = "El cuerpo de la solicitud es inválido o incumple las validaciones del producto", content = @Content(mediaType = "application/json", schema = @Schema(type = "object")))
         })
-        public ResponseEntity<ProductoResponse> crearProducto(@Valid @RequestBody ProductoRequest request) {
+        public ResponseEntity<ProductoResponse> crearProducto(@Valid @RequestBody ProductoRequest request,
+                        @AuthenticationPrincipal Usuario administrador) {
                 Producto producto = new Producto();
                 producto.setNombre(request.getNombre());
                 producto.setDescripcion(request.getDescripcion());
@@ -67,7 +78,7 @@ public class ProductoController {
                 producto.setCategoria(request.getCategoria());
                 producto.setImagenUrl(request.getImagenUrl());
 
-                Producto nuevoProducto = productoService.crearProducto(producto);
+                Producto nuevoProducto = productoService.crearProducto(producto, administrador);
                 return ResponseEntity.status(201).body(aResponse(nuevoProducto));
         }
 
@@ -80,7 +91,8 @@ public class ProductoController {
                         @ApiResponse(responseCode = "404", description = "Producto no encontrado", content = @Content(mediaType = "application/json", schema = @Schema(type = "object")))
         })
         public ResponseEntity<ProductoResponse> modificarProducto(@PathVariable Long id,
-                        @Valid @RequestBody ProductoRequest request) {
+                        @Valid @RequestBody ProductoRequest request,
+                        @AuthenticationPrincipal Usuario administrador) {
                 Producto producto = new Producto();
                 producto.setNombre(request.getNombre());
                 producto.setDescripcion(request.getDescripcion());
@@ -89,7 +101,7 @@ public class ProductoController {
                 producto.setCategoria(request.getCategoria());
                 producto.setImagenUrl(request.getImagenUrl());
 
-                Producto actualizado = productoService.actualizarProducto(id, producto);
+                Producto actualizado = productoService.actualizarProducto(id, producto, administrador.getId());
                 return ResponseEntity.ok(aResponse(actualizado));
         }
 
@@ -101,8 +113,9 @@ public class ProductoController {
                         @ApiResponse(responseCode = "400", description = "El identificador no es un número entero válido", content = @Content(mediaType = "application/json", schema = @Schema(type = "object"))),
                         @ApiResponse(responseCode = "404", description = "Producto no encontrado", content = @Content(mediaType = "application/json", schema = @Schema(type = "object")))
         })
-        public ResponseEntity<Void> eliminarProducto(@PathVariable Long id) {
-                productoService.eliminarProducto(id);
+        public ResponseEntity<Void> eliminarProducto(@PathVariable Long id,
+                        @AuthenticationPrincipal Usuario administrador) {
+                productoService.eliminarProducto(id, administrador.getId());
                 return ResponseEntity.noContent().build();
         }
 
