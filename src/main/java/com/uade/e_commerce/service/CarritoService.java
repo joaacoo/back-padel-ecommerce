@@ -82,6 +82,9 @@ public class CarritoService {
         Optional<ItemCarrito> existente = itemCarritoRepository.findById(itemId);
         if (existente.isPresent()) {
             ItemCarrito item = existente.get();
+            if (!Boolean.TRUE.equals(item.getProducto().getActivo())) {
+                throw new ArgumentInvalidException("El producto ya no está disponible: " + item.getProducto().getNombre());
+            }
             if (cantidad > item.getProducto().getStock()) {
                 throw new ArgumentInvalidException("Stock insuficiente para el producto: " + item.getProducto().getNombre());
             }

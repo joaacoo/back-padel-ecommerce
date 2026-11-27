@@ -62,6 +62,9 @@ public class PedidoService {
         BigDecimal total = BigDecimal.ZERO;
         for (ItemCarrito item : items) {
             Producto producto = item.getProducto();
+            if (!Boolean.TRUE.equals(producto.getActivo())) {
+                throw new ArgumentInvalidException("El producto ya no está disponible: " + producto.getNombre());
+            }
             if (producto.getStock() < item.getCantidad()) {
                 throw new ArgumentInvalidException("Stock insuficiente para el producto: " + producto.getNombre());
             }

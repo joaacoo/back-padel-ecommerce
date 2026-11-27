@@ -26,7 +26,8 @@ public class Producto {
     @Column(nullable = false, columnDefinition = "boolean default true")
     private Boolean activo = true;
 
-    // Nullable para conservar los productos anteriores, que no tenían dueño registrado.
+    // Nullable para conservar los productos anteriores, que no tenían dueño
+    // registrado.
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "administrador_id")
     @JsonIgnore
