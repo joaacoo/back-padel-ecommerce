@@ -23,6 +23,9 @@ public class Producto {
     private String categoria; // Paletas
     private String imagenUrl; // URL de la foto del producto
 
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private Boolean activo = true;
+
     // Nullable para conservar los productos anteriores, que no tenían dueño registrado.
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "administrador_id")

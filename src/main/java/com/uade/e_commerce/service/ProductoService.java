@@ -17,22 +17,25 @@ public class ProductoService {
 
     // GET /api/productos (Obtener todos)
     public List<Producto> obtenerTodos() {
-        return productoRepository.findAllByOrderByNombreAsc();
+        return productoRepository.findByActivoTrueOrderByNombreAsc();
     }
 
     public List<Producto> obtenerMisProductos(Long administradorId) {
-        return productoRepository.findByAdministradorIdOrderByNombreAsc(administradorId);
+        return productoRepository.findByAdministradorIdAndActivoTrueOrderByNombreAsc(administradorId);
     }
 
     // GET /api/productos/{id} (Obtener por ID)
     public Producto obtenerPorId(Long id) {
-        return productoRepository.findById(id).orElse(null); // retorna null si no existe
+        return productoRepository.findById(id)
+                .filter(p -> Boolean.TRUE.equals(p.getActivo()))
+                .orElse(null); // retorna null si no existe o fue eliminado
     }
 
     // POST /api/productos (Crear producto)
     @Transactional
     public Producto crearProducto(Producto producto, Usuario administrador) {
         producto.setAdministrador(administrador);
+        producto.setActivo(true);
         return productoRepository.save(producto);
     }
 
@@ -51,15 +54,17 @@ public class ProductoService {
         return productoRepository.save(producto);
     }
 
-    // DELETE /api/productos/{id} (Eliminar producto)
+    // DELETE /api/productos/{id} (Eliminacion logica de producto)
     @Transactional
     public void eliminarProducto(Long id, Long administradorId) {
         Producto producto = obtenerProductoPropio(id, administradorId);
-        productoRepository.delete(producto);
+        producto.setActivo(false);
+        productoRepository.save(producto);
     }
 
     private Producto obtenerProductoPropio(Long id, Long administradorId) {
         Producto producto = productoRepository.findById(id)
+                .filter(p -> Boolean.TRUE.equals(p.getActivo()))
                 .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado"));
         if (producto.getAdministrador() == null
                 || !producto.getAdministrador().getId().equals(administradorId)) {
@@ -70,7 +75,7 @@ public class ProductoService {
 
     // GET /api/productos/categoria/{categoria} (Filtrar por categoria)
     public List<Producto> filtrarPorCategoria(String categoria) {// Busca por categoria
-        return productoRepository.findByCategoriaIgnoreCase(categoria);
+        return productoRepository.findByCategoriaIgnoreCaseAndActivoTrue(categoria);
     }
 
     // GET /api/productos/categorias (Listado de categorias disponibles, sin repetidas)
