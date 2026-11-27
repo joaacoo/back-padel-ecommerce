@@ -54,10 +54,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 context.setAuthentication(authentication);
                 SecurityContextHolder.setContext(context);
             } catch (JwtException | IllegalArgumentException | AuthenticationException ex) {
-                ex.printStackTrace();
+                // Si la cookie tiene un JWT inválido o vencido, limpiamos el contexto sin cortar
+                // la petición para no bloquear endpoints públicos (como login, logout o csrf).
+                // Los endpoints protegidos devolverán 401 automáticamente al no haber autenticación.
                 SecurityContextHolder.clearContext();
-                entryPoint.commence(request, response, new BadCredentialsException("JWT invalido", ex));
-                return;
             }
         }
         filterChain.doFilter(request, response);

@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 public class AuthResponse {
     private Long id;
     private String nombre;
+    private String apellido;
+    private String nombreUsuario;
     private String email;
     private Role rol;
 
@@ -19,6 +21,8 @@ public class AuthResponse {
         return new AuthResponse(
                 usuario.getId(),
                 usuario.getNombre(),
+                usuario.getApellido(),
+                usuario.getNombreUsuario(),
                 usuario.getEmail(),
                 usuario.getRole());
     }
