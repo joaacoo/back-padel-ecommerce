@@ -73,6 +73,6 @@ public class UsuarioController {
 
     private UsuarioResponse aResponse(Usuario usuario) {
         return new UsuarioResponse(usuario.getId(), usuario.getNombre(), usuario.getEmail(), usuario.getSexo(),
-                usuario.getFechaNacimiento());
+                usuario.getFechaNacimiento(), usuario.getRole());
     }
 }
