@@ -16,6 +16,7 @@ public class ProductoRequest {
     @NotBlank(message = "El nombre es obligatorio")
     private String nombre;
 
+    @NotBlank(message = "La descripcion es obligatoria")
     private String descripcion;
 
     @NotNull(message = "El precio es obligatorio")
@@ -29,5 +30,6 @@ public class ProductoRequest {
     @NotBlank(message = "La categoria es obligatoria")
     private String categoria;
 
+    @NotBlank(message = "La imagen es obligatoria")
     private String imagenUrl;
 }
