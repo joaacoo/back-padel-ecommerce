@@ -12,6 +12,7 @@ public class ItemCarritoResponse {
     private Long id;
     private Long productoId;
     private String productoNombre;
+    private String imagenUrl;
     private Integer cantidad;
     private BigDecimal precioUnitario;
 }
