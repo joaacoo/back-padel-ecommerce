@@ -21,7 +21,7 @@ public class ProductoService {
     }
 
     public List<Producto> obtenerMisProductos(Long administradorId) {
-        return productoRepository.findByAdministradorIdAndActivoTrueOrderByNombreAsc(administradorId);
+        return productoRepository.findByActivoTrueOrderByNombreAsc();
     }
 
     // GET /api/productos/{id} (Obtener por ID)
@@ -63,14 +63,9 @@ public class ProductoService {
     }
 
     private Producto obtenerProductoPropio(Long id, Long administradorId) {
-        Producto producto = productoRepository.findById(id)
+        return productoRepository.findById(id)
                 .filter(p -> Boolean.TRUE.equals(p.getActivo()))
                 .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado"));
-        if (producto.getAdministrador() == null
-                || !producto.getAdministrador().getId().equals(administradorId)) {
-            throw new ResourceNotFoundException("Producto no encontrado entre tus publicaciones");
-        }
-        return producto;
     }
 
     // GET /api/productos/categoria/{categoria} (Filtrar por categoria)
